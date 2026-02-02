@@ -1,0 +1,196 @@
+﻿@page "/invoice/{InvoiceId:int}"
+@inject ShowInvoiceViewModel ViewModel;
+@inject IJSRuntime Js;
+
+<MudContainer Class="py-8">
+
+    <MudButton 
+        ButtonType="ButtonType.Button"
+        Variant="Variant.Filled"
+        Color="Color.Primary" 
+        OnClick="Back" 
+        DisableElevation
+        Class="mb-5">
+        Zurück
+    </MudButton>
+
+    <MudButton 
+        ButtonType="ButtonType.Button"
+        Variant="Variant.Filled"
+        Color="Color.Primary"
+        OnClick="Print"
+        DisableElevation
+        Class="mb-5">
+        Drucken
+    </MudButton>
+
+    <MudPaper Class="py-16 px-16 mb-6 container-sm" Elevation="2" id="invoice-printable">
+
+        <MudText Typo="Typo.h4" Class="my-10">
+            Rechnung RE-@(ViewModel.Invoice.Id)
+        </MudText>
+
+        <MudGrid Class="mb-12">
+            <MudItem xs="12" sm="7" md="9">
+                <MudText Typo="Typo.caption">
+                    <u>
+                         @(ViewModel.Invoice.UserName),
+                         @(ViewModel.Invoice.UserAddress.Street),
+                         @(ViewModel.Invoice.UserAddress.Postcode) 
+                         @(" " + ViewModel.Invoice.UserAddress.City)
+                    </u>
+                </MudText>
+                <MudStack class="mt-5" Spacing="0">
+                    @if (ViewModel.Invoice.Customer is OrganizationViewModel)
+                    {
+                        <MudText>
+                            @((ViewModel.Invoice.Customer as OrganizationViewModel).Name)
+                        </MudText>
+                    }
+                    else
+                    {
+                        <MudText>
+                            @switch ((ViewModel.Invoice.Customer as PersonViewModel).Form)
+                            {
+                                case FormOfAddressViewModel.Female:
+                                    @("Frau")
+                                    break;
+                                case FormOfAddressViewModel.Male:
+                                    @("Herrn")
+                                    break;
+                                default:
+                                    break;
+
+                            }
+                        </MudText>
+                        <MudText>
+                            @((ViewModel.Invoice.Customer as PersonViewModel).Title)
+                            @((ViewModel.Invoice.Customer as PersonViewModel).Firstname)
+                            @((ViewModel.Invoice.Customer as PersonViewModel).Lastname)
+                        </MudText>
+                    }
+                    <MudText>
+                        @ViewModel.Invoice.Customer.BillingAddress.Street
+                    </MudText>
+                    <MudText>
+                        @ViewModel.Invoice.Customer.BillingAddress.Postcode
+                        @ViewModel.Invoice.Customer.BillingAddress.City
+                    </MudText>
+                </MudStack>
+
+
+            </MudItem>
+            <MudItem xs="12" sm="5" md="3">
+                <div>
+                    <MudText Typo="Typo.body2" Class="mb-1">Rechnungsnummer</MudText>
+                    <MudText><b>RE-@ViewModel.Invoice.Id</b></MudText>
+                </div>
+
+                <div>
+                    <MudText Typo="Typo.body2" Class="mb-1">Rechnungdatum</MudText>
+                    <MudText>@ViewModel.Invoice.BillingDate.ToString("dd.MM.yyyy")</MudText>
+                </div>
+
+                <div>
+                    <MudText Typo="Typo.body2" Class="mb-1">Rechnungdatum</MudText>
+                        <MudText>@ViewModel.Invoice.ShippingDate.ToString("dd.MM.yyyy")</MudText>
+                </div>
+            </MudItem>
+        </MudGrid>
+
+        <MudText class="my-10">
+            <!-- Show the Headtext with HTML linebreaks -->
+            @((MarkupString) ViewModel.Invoice.HeadText.Replace(Environment.NewLine, "<br>"))
+        </MudText>
+
+        <MudSimpleTable Dense="true" Bordered="true" Elevation="0">
+            <thead>
+                <tr>
+                    <th>Position</th>
+                    <th>Beschreibung</th>
+                    <th>Anzahl</th>
+                    <th>Einzelpreis</th>
+                    <th>Gesamtpreis</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (var i = 0; i < ViewModel.Invoice.Positions.Count; i++)
+                {
+                    <tr>
+                        <td>@(i + 1)</td>
+                        <td>@(ViewModel.Invoice.Positions[i].Text)</td>
+                        <td>
+                            @(ViewModel.Invoice.Positions[i].Quantity.ToString("0.00"))
+                            @(" " + ViewModel.Invoice.Positions[i].Unit)
+                        </td>
+                        <td style="text-align: end">
+                            @(ViewModel.Invoice.Positions[i].Price.ToString("0.00")) 
+                            @(" " + ViewModel.Invoice.Currency)
+                        </td>
+                        <td style="text-align: end">
+                            @((ViewModel.Invoice.Positions[i].Quantity * 
+                            ViewModel.Invoice.Positions[i].Price).ToString("0.00")) 
+                            @(ViewModel.Invoice.Currency)
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot style=" border-top: 1px solid #555;">
+                <tr>
+                    <td colspan="2" style="font-weight: bold">Gesamtbetrag netto</td>
+                    <td colspan="3" style="text-align: end; font-weight: bold;">
+                        @(ViewModel.Invoice.GetTotalNet().ToString("0.00")) 
+                        @(" " + ViewModel.Invoice.Currency)
+                    </td>
+                </tr>
+
+                @foreach (var tax in ViewModel.Invoice.Positions.GroupByTax())
+                {
+                    <tr>
+                        <td colspan="2">zzgl. Umsatzsteuer @(tax.Key)% </td>
+                        <td colspan="3" style="text-align: end;">
+                            @(tax.Value.Sum(x => x.GetTotalGross()).ToString("0.00")) 
+                            @(" " + ViewModel.Invoice.Currency)
+                        </td>
+                    </tr>
+                }
+
+                <tr>
+                    <td colspan="2" style="font-weight: bold; font-size: 20px">Gesamtbetrag brutto</td>
+                    <td colspan="3" style="text-align: end; font-weight: bold; font-size: 20px">
+                        @(ViewModel.Invoice.GetTotalGross().ToString("0.00"))
+                        @(" " + ViewModel.Invoice.Currency)
+                    </td>
+                </tr>
+            </tfoot>
+        </MudSimpleTable>
+
+        <MudText Class="my-16">
+            <!-- Show the FootText with HTML linebreaks -->
+            @((MarkupString)ViewModel.Invoice.FootText.Replace(Environment.NewLine, "<br>"))
+        </MudText>
+    </MudPaper>
+
+</MudContainer>
+
+@code {
+    [Parameter]
+    public int InvoiceId { get; set; }
+
+    protected override void OnInitialized()
+    {
+        ViewModel.Invoice = ViewModel.Invoices.First(x => x.Id == InvoiceId);
+    }
+
+    private async Task Print()
+    {
+        // Trigger print window
+        await Js.InvokeVoidAsync("printInvoke");
+    }
+
+    private async Task Back()
+    {
+        // Navigate back
+        await Js.InvokeVoidAsync("history.back");
+    }
+}

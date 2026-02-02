@@ -1,0 +1,249 @@
+﻿@page "/customer/{CustomerId:int}"
+@inject ShowCustomerViewModel ViewModel;
+
+
+<MudText Typo="Typo.h4">Kundeninformationen</MudText>
+<MudSwitch Label="Bearbeitungsmodus" @bind-Value="@editMode" Color="Color.Primary" />
+
+<MudGrid Spacing="4" Class="mt-5" >
+    <MudItem xs="12" sm="5">
+        <MudText Typo="Typo.h5" Class="mb-4">Details</MudText>
+
+        <MudForm ReadOnly="@(!editMode)" Model="@ViewModel.Customer" SuppressRenderingOnValidation="true">
+            @if(@ViewModel.Customer is OrganizationViewModel)
+            {
+
+                <MudTextField 
+                    Label="Bezeichnung"
+                    Immediate="true"
+                    For="@(() => ViewModel.Name)"
+                    @bind-Value="@ViewModel.Name" />
+
+                <MudTextField
+                    Label="Umsatzsteuernummer"
+                    Immediate="true"
+                    For="@(() => ViewModel.TaxId)"
+                    @bind-Value="@ViewModel.TaxId" />
+            }
+            else
+            {
+                <MudStack Row="true">
+             
+                    <MudSelect 
+                        Label="Anrede" 
+                        Immediate="true"
+                        For="@(() => ViewModel.Form)"
+                        @bind-Value=@ViewModel.Form>
+                        <MudSelectItem Value="@(FormOfAddressViewModel.Unspecified)" Selected>keine Angabe</MudSelectItem>
+                        <MudSelectItem Value="@(FormOfAddressViewModel.Female)">Frau</MudSelectItem>
+                        <MudSelectItem Value="@(FormOfAddressViewModel.Male)">Herr</MudSelectItem>
+                    </MudSelect>    
+                   
+                    <MudTextField
+                        Label="Titel" 
+                        Immediate="true"
+                        For="@(() => ViewModel.Title)"
+                        @bind-Value="@ViewModel.Title" />
+                </MudStack>
+           
+                <MudTextField
+                    Label="Nachname"
+                    Immediate="true"
+                    For="@(() => ViewModel.Lastname)"
+                    @bind-Value="@ViewModel.Lastname" />
+   
+                <MudTextField
+                    Label="Vorname" 
+                    Immediate="true"
+                    For="@(() => ViewModel.Firstname)"
+                    @bind-Value="@ViewModel.Firstname" />
+            }
+
+            <MudText Typo="Typo.subtitle1" Class="my-5">Rechnungsadresse</MudText>
+            <MudTextField 
+                Label="Straße" 
+                Immediate="true"
+                For="@(() => ViewModel.BillingAddress.Street)"
+                @bind-Value="@(ViewModel.BillingAddress.Street)" />
+            <MudStack Row="true">
+                <MudTextField 
+                    Label="Postleitzahl" 
+                    Immediate="true"
+                    For="@(() => ViewModel.BillingAddress.Postcode)"
+                    @bind-Value="@(ViewModel.BillingAddress.Postcode)" />
+                <MudTextField 
+                    Label="Stadt" 
+                    Immediate="true"
+                    For="@(() => ViewModel.BillingAddress.City)"
+                    @bind-Value="@(ViewModel.BillingAddress.City)" />
+            </MudStack>
+
+            <MudText Typo="Typo.subtitle1" Class="my-5">Lieferadresse</MudText>
+            <MudTextField 
+                Label="Straße"
+                Immediate="true"
+                For="@(() => ViewModel.ShippingAddress.Street)"
+                @bind-Value="@(ViewModel.ShippingAddress.Street)" />
+            <MudStack Row="true">
+                <MudTextField
+                    Label="Postleitzahl"
+                    Immediate="true"
+                    For="@(() => ViewModel.ShippingAddress.Postcode)"
+                    @bind-Value="@(ViewModel.ShippingAddress.Postcode)" />
+                <MudTextField 
+                    Label="Stadt"
+                    Immediate="true"
+                    For="@(() => ViewModel.ShippingAddress.City)"
+                    @bind-Value="@(ViewModel.ShippingAddress.City)" />
+            </MudStack>
+
+            <MudText Typo="Typo.subtitle1" Class="my-5">Bankverbindung</MudText>
+            <MudTextField
+                Label="Institution" 
+                Immediate="true"
+                For="@(() => ViewModel.Bank)"
+                @bind-Value="@(ViewModel.Bank)" />
+            <MudStack Row="true">
+                <MudTextField
+                    Label="IBAN"
+                    Immediate="true"
+                    For="@(() => ViewModel.Iban)"
+                    @bind-Value="@(ViewModel.Iban)" />
+                <MudTextField
+                    Label="BIC"
+                    Immediate="true"
+                    For="@(() => ViewModel.Bic)"
+                    @bind-Value="@(ViewModel.Bic)" />
+            </MudStack>
+
+            @if(editMode)
+            {
+                <MudStack Row="true">
+                    <MudButton ButtonType="ButtonType.Button"
+                               Class="my-5"
+                               Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               OnClick=@UpdateCustomerHandler>
+                        Änderungen speichern
+                    </MudButton>
+                    <MudButton ButtonType="ButtonType.Button"
+                               Class="my-5"
+                               Variant="Variant.Filled"
+                               Color="Color.Error"
+                               OnClick=@DeleteCustomerHandler>
+                        Kunde löschen
+                    </MudButton>
+               
+                </MudStack>
+            }
+        </MudForm>
+    </MudItem>
+
+    <MudItem xs="12" sm="7">
+        <MudText Typo="Typo.h5" Class="mb-4">Rechnungen</MudText>
+        <MudTable 
+            T="InvoiceViewModel"
+            Items=@ViewModel.Customer.Invoices
+            RowsPerPage="10"
+            OnRowClick="RowClickHandler">
+            <HeaderContent>
+                <MudTh>Rechnungsnummer</MudTh>
+                <MudTh>Rechnungsdatum</MudTh>
+            </HeaderContent>
+            <NoRecordsContent>Keine Einträge</NoRecordsContent>
+            <RowTemplate>
+                <MudTd Class="cursor-pointer" DataLabel="Id">RE-@(context.Id)</MudTd>
+                <MudTd Class="cursor-pointer" DataLabel="BillingDate" Style="width: 200px;">@(context.BillingDate.ToString("dd.MM.yyyy"))</MudTd>
+            </RowTemplate>
+            <PagerContent>
+                <MudTablePager HideRowsPerPage />
+            </PagerContent>
+        </MudTable>
+    </MudItem>
+
+</MudGrid>
+
+<MudFab 
+    Href="@(string.Format("/customer/{0}/invoice/create", ViewModel.Customer.Id))" 
+    Style="position:fixed; bottom:30px; right:30px;" 
+    Color="Color.Primary" 
+    StartIcon="@Icons.Material.Outlined.NoteAdd" 
+    Label="Neue Rechnung" />
+
+ @code {
+    [Parameter]
+    public int CustomerId { get; set; }
+
+    private bool editMode = false;
+    private string customerType = "person";
+
+    protected override void OnInitialized()
+    {
+        ViewModel.PopulateCustomerByIdCommand.Execute(CustomerId);
+        if(ViewModel.Customer is OrganizationViewModel)
+        {
+            customerType = "organization";
+        }
+    }
+
+    // Validate input an trigger Relay Command
+    private void UpdateCustomerHandler()
+    {
+        if (customerType == "organization")
+        {
+            // Organization has a name?
+            if (string.IsNullOrEmpty(ViewModel.Name))
+            {
+                Snackbar.Add("Bitte Namen angeben");
+                return;
+            }
+        }
+        else
+        {
+            // Person has a first and as last name?
+            if (string.IsNullOrEmpty(ViewModel.Firstname) || 
+                string.IsNullOrEmpty(ViewModel.Lastname))
+            {
+                Snackbar.Add("Bitte Vor- und Nachnamen angeben");
+                return;
+            }
+        }
+
+        // Is there a billing address?
+        if (string.IsNullOrEmpty(ViewModel.BillingAddress.Street) || 
+            string.IsNullOrEmpty(ViewModel.BillingAddress.Postcode) || 
+            string.IsNullOrEmpty(ViewModel.BillingAddress.City))
+        {
+            Snackbar.Add("Bitte Rechnungsaddresse angeben");
+            return;
+        }
+
+        // Is there a shipping address?
+        if (string.IsNullOrEmpty(ViewModel.ShippingAddress.Street) || 
+            string.IsNullOrEmpty(ViewModel.ShippingAddress.Postcode) || 
+            string.IsNullOrEmpty(ViewModel.ShippingAddress.City))
+        {
+            Snackbar.Add("Bitte Lieferaddresse angeben");
+            return;
+        }
+
+        ViewModel.UpdateCustomerCommand.Execute(null);
+        Snackbar.Add("Änderungen wurden gespeichert");
+        editMode = false;
+    }
+
+    // Trigger the relay command to delete a customer.
+    private void DeleteCustomerHandler()
+    {
+        ViewModel.DeleteCustomerCommand.Execute(null);
+        Snackbar.Add("Kunde wurde gelöscht.");
+        Navigation.NavigateTo("/");
+    }
+
+    private void RowClickHandler(
+        TableRowClickEventArgs<InvoiceViewModel> tableRowClickEvent)
+    {
+        Navigation.NavigateTo(string.Format("/invoice/{0}", tableRowClickEvent.Item.Id));
+    }
+
+}

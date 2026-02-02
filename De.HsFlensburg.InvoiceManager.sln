@@ -1,0 +1,59 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.7.34202.233
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Models", "Models", "{58B8CF33-A2D8-4004-909D-EAB3C57F1A66}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Services", "Services", "{BC038443-3F51-42BC-9A03-9F7CFE644F30}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Views", "Views", "{7CA4916A-F8B5-454E-B981-D28A368AE71E}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ViewModels", "ViewModels", "{3F02DCB9-21F6-4965-B907-A8F00714C12A}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "De.HsFlensburg.InvoiceManager.Models", "De.HsFlensburg.InvoiceManager.Model\De.HsFlensburg.InvoiceManager.Models.csproj", "{D3A03EB1-3B10-4DFC-B205-A2AE90E0BEDD}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "De.HsFlensburg.InvoiceManager.ViewModels", "De.HsFlensburg.InvoiceManager.ViewModel\De.HsFlensburg.InvoiceManager.ViewModels.csproj", "{1781C815-C828-47AC-8170-93549261E96E}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "De.HsFlensburg.InvoiceManager.Views", "De.HsFlensburg.InvoiceManager.View\De.HsFlensburg.InvoiceManager.Views.csproj", "{11F6271F-3058-4F11-A1AE-0598FA2250AF}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "De.HsFlensburg.InvoiceManager.Services.SerializationService", "De.HsFlensburg.InvoiceManager.Service.SerializationService\De.HsFlensburg.InvoiceManager.Services.SerializationService.csproj", "{A94EAB4A-7E00-44DB-B167-D94DD2C704D9}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{D3A03EB1-3B10-4DFC-B205-A2AE90E0BEDD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D3A03EB1-3B10-4DFC-B205-A2AE90E0BEDD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D3A03EB1-3B10-4DFC-B205-A2AE90E0BEDD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D3A03EB1-3B10-4DFC-B205-A2AE90E0BEDD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1781C815-C828-47AC-8170-93549261E96E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1781C815-C828-47AC-8170-93549261E96E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1781C815-C828-47AC-8170-93549261E96E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1781C815-C828-47AC-8170-93549261E96E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{11F6271F-3058-4F11-A1AE-0598FA2250AF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{11F6271F-3058-4F11-A1AE-0598FA2250AF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{11F6271F-3058-4F11-A1AE-0598FA2250AF}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{11F6271F-3058-4F11-A1AE-0598FA2250AF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{11F6271F-3058-4F11-A1AE-0598FA2250AF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{11F6271F-3058-4F11-A1AE-0598FA2250AF}.Release|Any CPU.Deploy.0 = Release|Any CPU
+		{A94EAB4A-7E00-44DB-B167-D94DD2C704D9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A94EAB4A-7E00-44DB-B167-D94DD2C704D9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A94EAB4A-7E00-44DB-B167-D94DD2C704D9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A94EAB4A-7E00-44DB-B167-D94DD2C704D9}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{D3A03EB1-3B10-4DFC-B205-A2AE90E0BEDD} = {58B8CF33-A2D8-4004-909D-EAB3C57F1A66}
+		{1781C815-C828-47AC-8170-93549261E96E} = {3F02DCB9-21F6-4965-B907-A8F00714C12A}
+		{11F6271F-3058-4F11-A1AE-0598FA2250AF} = {7CA4916A-F8B5-454E-B981-D28A368AE71E}
+		{A94EAB4A-7E00-44DB-B167-D94DD2C704D9} = {BC038443-3F51-42BC-9A03-9F7CFE644F30}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {934D050D-43B4-42D3-9D92-4A3E33C59B19}
+	EndGlobalSection
+EndGlobal

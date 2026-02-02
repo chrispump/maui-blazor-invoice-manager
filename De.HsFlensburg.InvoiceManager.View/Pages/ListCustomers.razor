@@ -1,0 +1,134 @@
+﻿@page "/"
+@page "/customers"
+@inject ListCustomersViewModel ViewModel
+
+<MudText Typo="Typo.h5" Class="mb-4">Kunden</MudText>
+
+<!--  Customer table -->
+<MudTable Items="@ViewModel.Customers.OrderBy(x => x.Id)"
+            T="CustomerViewModel"
+            Dense="false"
+            OnRowClick="RowClickHandler"
+            Filter="FilterFunc">
+    <ToolBarContent>
+        <!-- Search -->
+        <MudTextField 
+            Style="font-size:16px;" @bind-Value="@searchString" 
+            Placeholder="Suche" 
+            Adornment="Adornment.Start" 
+            AdornmentIcon="@Icons.Material.Filled.Search"     
+            IconSize="Size.Medium"
+            Immediate="true"></MudTextField>
+        <MudSpacer/>
+
+        <!-- Filter -->
+        <MudSelect 
+            T="string"
+            Immediate="true"
+            Style="font-size:14px; width:50px; margin:0px;"
+            @bind-Value="@customerType">
+            <MudSelectItem Value="@("")">alle</MudSelectItem>
+            <MudSelectItem Value="@("person")">nur Privatkunden</MudSelectItem>
+            <MudSelectItem Value="@("organization")">nur Geschäftskunden</MudSelectItem>
+        </MudSelect>
+    </ToolBarContent>
+    <HeaderContent>
+        <MudTh Style="width:25%;">KD-Nr.</MudTh>
+        <MudTh Style="width:75%;">Name</MudTh>
+        <MudTh>Typ</MudTh>
+    </HeaderContent>
+    <NoRecordsContent>Keine Einträge</NoRecordsContent>
+    <RowTemplate>
+        <MudTd DataLabel="Id" Class="cursor-pointer">
+            KD-@context.Id
+        </MudTd>  
+        @if(context is OrganizationViewModel)
+        {
+            var organization = context as OrganizationViewModel;
+            <MudTd DataLabel="Name" Class="cursor-pointer">
+                @organization.Name
+            </MudTd>
+            <MudTd DataLabel="Type" Class="cursor-pointer">
+                Geschäftskunde
+            </MudTd>
+        }
+        else
+        {
+            var person = context as PersonViewModel;
+            <MudTd DataLabel="Name" Class="cursor-pointer">
+                @person.Title @person.Firstname @person.Lastname
+            </MudTd>
+            <MudTd DataLabel="Type" Class="cursor-pointer">
+                Privatkunde
+            </MudTd>
+        } 
+    </RowTemplate>
+    <PagerContent>
+        <MudTablePager HideRowsPerPage="true" />
+    </PagerContent>
+</MudTable>
+
+<!-- Action Button -->
+<MudFab 
+    Href="/new-customer"
+    Style="position:fixed; bottom:30px; right:30px;" 
+    Color="Color.Primary" 
+    StartIcon="@Icons.Material.Outlined.PersonAdd" 
+    Label="Neuer Kunde" />
+
+@code {
+    private string searchString = "";
+    private string customerType = "";
+
+    protected override void OnInitialized()
+    {
+        // ´Notify for blazor for state changes to rerender template
+        ViewModel.PropertyChanged += (object s, PropertyChangedEventArgs e) => StateHasChanged();
+    }
+
+    // Filterfunktion
+    private bool FilterFunc(CustomerViewModel row)
+    {
+
+        if (row is OrganizationViewModel)
+        {
+            if ("organization".Contains(customerType))
+            {
+                if (string.IsNullOrWhiteSpace(searchString))
+                    return true;
+                if ((row as OrganizationViewModel).Name.Contains(searchString,
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+        }
+
+        if (row is PersonViewModel)
+        {
+            if ("person".Contains(customerType))
+            {
+                if (string.IsNullOrWhiteSpace(searchString))
+                    return true;
+                if ((row as PersonViewModel).Title.Contains(searchString,
+                    StringComparison.OrdinalIgnoreCase) ||
+                    (row as PersonViewModel).Firstname.Contains(searchString,
+                    StringComparison.OrdinalIgnoreCase) ||
+                    (row as PersonViewModel).Lastname.Contains(searchString,
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private void RowClickHandler(
+        TableRowClickEventArgs<CustomerViewModel> tableRowClickEvent)
+    {
+        Navigation.NavigateTo(string.Format("/customer/{0}", tableRowClickEvent.Item.Id));
+    }
+
+}

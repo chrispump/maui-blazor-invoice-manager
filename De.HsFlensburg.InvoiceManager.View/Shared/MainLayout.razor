@@ -1,0 +1,106 @@
+﻿@inherits LayoutComponentBase;
+@inject MainViewModel ViewModel;
+
+<MudThemeProvider IsDarkMode="@ViewModel.App.Settings.DarkMode" />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout>
+    <MudDrawer Open="true"
+               Elevation="3"
+               Variant="@DrawerVariant.Persistent">
+        <MudDrawerHeader>
+            <MudStack Spacing="-2">
+                <MudText Class="fw-bold mb-0" Typo="Typo.h3"><b>invo</b>man</MudText>
+                <MudText Class="ml-1" Typo="Typo.body1">Invoice Manager</MudText>
+            </MudStack>
+        </MudDrawerHeader>
+        <MudNavMenu Class="my-8" Color="Color.Primary">
+            <MudNavLink 
+                Href="/" 
+                Match="NavLinkMatch.All" 
+                Icon="@Icons.Material.Outlined.SupervisedUserCircle" 
+                IconColor="Color.Default">
+                Kunden
+            </MudNavLink>
+            <MudNavLink 
+                Href="/invoices" 
+                Match="NavLinkMatch.All" 
+                Icon="@Icons.Material.Outlined.DocumentScanner" 
+                IconColor="Color.Default">
+                Rechnungen
+            </MudNavLink>
+            <MudNavLink 
+                Href="/settings" 
+                Match="NavLinkMatch.All" 
+                Icon="@Icons.Material.Outlined.Settings" 
+                IconColor="Color.Default">
+                Einstellungen
+            </MudNavLink>
+        </MudNavMenu>
+
+        <MudNavMenu Color="Color.Primary">
+            <MudNavLink 
+                Icon="@Icons.Material.Outlined.Save" 
+                IconColor="Color.Default" 
+                OnClick="Save">
+                Speichern
+            </MudNavLink>
+            <MudNavLink 
+                Icon="@Icons.Material.Outlined.FileOpen" 
+                IconColor="Color.Default" 
+                OnClick="Load">
+                Laden
+            </MudNavLink>
+
+        </MudNavMenu>
+        <MudContainer Class="my-1">
+      
+        </MudContainer>
+        <MudSpacer />
+        <MudContainer>
+            <MudImage Src="logo.png" Width="120" Alt="Hochschule Flensburg" Elevation="0"/>
+            <MudStack Spacing="-2" Class="my-5 text-muted">
+                <MudText Style="font-size: 12px; font-weight: bold;">
+                    Erstellt durch Christopher Pump
+                </MudText>
+                <MudText Style="font-size: 11px;">
+                    AI, Anwendungsprogrammierung
+                </MudText>
+                <MudText Style="font-size: 11px;">
+                    Hochschule Flensburg
+                </MudText>
+            </MudStack>
+        </MudContainer>
+    </MudDrawer>
+    <MudMainContent Class="bg-light" Style="height:100%;">
+        <MudContainer Style="height:100%;">
+            @Body
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
+
+
+@code
+{
+    private string path;
+
+    protected override void OnInitialized()
+    {
+        ViewModel.App.PropertyChanged += (object s, PropertyChangedEventArgs e) => StateHasChanged();
+        path = Preferences.Get("invoman.datapath", ViewModel.App.Settings.DataPath);
+    }
+
+    private void Load() 
+    {
+        ViewModel.LoadDataCommand.Execute(path);
+        Snackbar.Add("Daten geladen");
+    }
+
+    private void Save()
+    {
+        ViewModel.SaveDataCommand.Execute(path);
+        Snackbar.Add("Daten gespeichert");
+    }
+
+}

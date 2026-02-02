@@ -1,0 +1,219 @@
+﻿@page "/customer/{CustomerId:int}/invoice/create"
+@inject NewInvoiceViewModel ViewModel;
+
+<MudContainer>
+    <MudText Typo="Typo.h5">Neue Rechnung RE-@(ViewModel.Id)</MudText>
+    <MudGrid Row="true" Class="mt-5 w-100">
+        <MudItem xs="9">
+            <div>
+                @if (ViewModel.Customer is OrganizationViewModel)
+                {
+                    <MudText>@((ViewModel.Customer as OrganizationViewModel).Name)</MudText>
+                }
+                else
+                {
+                    <MudText>
+                        @switch ((ViewModel.Customer as PersonViewModel).Form)
+                        {
+                            case FormOfAddressViewModel.Female:
+                                @("Frau")
+                                break;
+                            case FormOfAddressViewModel.Male:
+                                @("Herrn")
+                                break;
+                            default:
+                                break;
+
+                        }
+                    </MudText>
+                    <MudText>
+                        @((ViewModel.Customer as PersonViewModel).Title)
+                        @((ViewModel.Customer as PersonViewModel).Firstname)
+                        @((ViewModel.Customer as PersonViewModel).Lastname)
+                    </MudText>
+                }
+                <MudText>
+                    @(ViewModel.Customer.BillingAddress.Street)
+                </MudText>
+                <MudText>
+                    @(ViewModel.Customer.BillingAddress.Postcode)
+                    @(ViewModel.Customer.BillingAddress.City)
+                </MudText>
+            </div>
+        </MudItem>
+        <MudItem xs="3">
+            <MudDatePicker 
+                Label="Rechnungsdatum" 
+                @bind-Date=@(ViewModel.BillingDate)
+                DateFormat="dd.MM.yyyy"></MudDatePicker>
+            <MudDatePicker
+                Label="Lieferdatum"
+                @bind-Date=@(ViewModel.ShippingDate)
+                DateFormat="dd.MM.yyyy"></MudDatePicker>
+        </MudItem>
+    </MudGrid>
+
+    <MudTextField 
+        T="string" 
+        Label="Kopftext" 
+        Variant="Variant.Outlined" 
+        @bind-Value=@ViewModel.HeadText 
+        Lines="3" 
+        Class="my-3" />
+
+    <MudTable
+        Items="@ViewModel.Positions"
+        T="InvoicePositionViewModel"
+        Class="my-5 w-100"
+        Dense="true">
+        <HeaderContent>
+            <MudTh></MudTh>
+            <MudTh Style="width:10%;">Pos.</MudTh>
+            <MudTh Style="width:40%;">Beschreibung</MudTh>
+            <MudTh Style="width:10%;">Menge</MudTh>
+            <MudTh Style="width:10%;">Einheit</MudTh>
+            <MudTh Style="width:10%;">Steuer</MudTh>
+            <MudTh Style="width:20%;">Preis (netto)</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd>
+                <MudIconButton 
+                    OnClick="@(() => RemoveInvoicePositionHandler(context.Id))" 
+                    Icon="@Icons.Material.Outlined.Delete" />
+            </MudTd>
+            <MudTd DataLabel="Id">@(ViewModel.Positions.IndexOf(context) + 1)</MudTd>
+            <MudTd DataLabel="Text">@context.Text</MudTd>
+            <MudTd DataLabel="Quantity">@context.Quantity</MudTd>
+            <MudTd DataLabel="Unit">@context.Unit</MudTd>
+            <MudTd DataLabel="Tax">@context.Tax %</MudTd>
+            <MudTd DataLabel="Price">
+                @context.Price.ToString("0.00") 
+                @(" " + ViewModel.Settings.Currency)
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            Noch keine Positionen vorhanden.
+        </NoRecordsContent>
+    </MudTable>
+
+    <MudForm 
+        Model="@ViewModel.Position">
+        <MudStack Row="true" Class="d-flex">
+            <MudTextField 
+                HelperText="Bezeichnung"
+                Required="true"
+                RequiredError="Erforderlich"
+                @bind-Value=@ViewModel.Position.Text />
+            <MudNumericField 
+                HelperText="Menge" 
+                Required="true"
+                RequiredError="Erforderlich"
+                Min="0"
+                @bind-Value=@ViewModel.Position.Quantity />
+
+            <MudSelect 
+                Dense="true" 
+                T="string"
+                HelperText="Einheit wählen" 
+                Variant="Variant.Text"
+                Required="true"
+                RequiredError="Erforderlich"
+                @bind-Value=@ViewModel.Position.Unit>
+                <MudSelectItem Value="@("Stück")" />
+                <MudSelectItem Value="@("Stunden")" />
+                <MudSelectItem Value="@("kg")" />
+                <MudSelectItem Value="@("l")" />
+                <MudSelectItem Value="@("m")" />
+                <MudSelectItem Value="@("m²")" />
+                <MudSelectItem Value="@("pauschal")" />
+                <MudSelectItem Value="@("%")" />
+            </MudSelect>
+
+            <MudSelect Dense="true"
+                       T="int"
+                       HelperText="Steuer wählen"
+                       Variant="Variant.Text"
+                       Required="true"
+                       RequiredError="Erforderlich"
+                       @bind-Value=@ViewModel.Position.Tax>
+                <MudSelectItem Value="0">0 %</MudSelectItem>
+                <MudSelectItem Value="7">7 %</MudSelectItem>
+                <MudSelectItem Value="19">19 %</MudSelectItem>
+            </MudSelect>
+
+            <MudNumericField 
+                HelperText="Preis (netto)"
+                Adornment="Adornment.End"
+                AdornmentText="@ViewModel.Settings.Currency"
+                Required="true"
+                RequiredError="Erforderlich"
+                @bind-Value=@ViewModel.Position.Price />
+        </MudStack>
+        <MudButton Variant="Variant.Filled"
+                    Color="Color.Default"
+                    Size="Size.Small"
+                    DisableElevation="true"
+                    Class="my-3"
+                    OnClick="@AddInvoicePositionHandler">
+            Position hinzufügen
+        </MudButton>
+    </MudForm>
+
+    <MudTextField 
+        T="string" 
+        Label="Fußtext" 
+        Variant="Variant.Outlined" 
+        @bind-Value=@ViewModel.FootText 
+        Lines="3" 
+        Class="my-3"/>
+
+    <MudButton 
+        Color="Color.Primary" 
+        Variant="Variant.Filled" 
+        Class="my-5"
+        OnClick="AddInvoiceHandler">
+        Rechnung erstellen
+    </MudButton>
+
+</MudContainer>
+
+    @code {
+    [Parameter]
+    public int CustomerId { get; set; }
+
+    protected override void OnInitialized()
+    {
+        ViewModel.Customer = ViewModel.Customers.First(x => x.Id == CustomerId);
+    }
+
+    private void AddInvoiceHandler()
+    {
+        if(ViewModel.Positions.Count > 0)
+        {
+            ViewModel.AddInvoiceCommand.Execute(null);
+            Snackbar.Add("Rechnung wurde erstellt");
+            Navigation.NavigateTo(string.Format("/customer/{0}", CustomerId));
+        }
+        else
+        {
+            Snackbar.Add("Bitte mindestens eine Position hinzufügen");
+        }
+    }
+
+    private void AddInvoicePositionHandler()
+    {
+        if(!string.IsNullOrEmpty(ViewModel.Position.Text))
+        {
+            ViewModel.AddInvoicePositionCommand.Execute(null);     
+        }
+        else
+        {
+            Snackbar.Add("Bitte Artikelbeschreibung angeben");
+        }
+    }
+
+    private void RemoveInvoicePositionHandler(int id)
+    {
+        ViewModel.RemoveInvoicePositionCommand.Execute(id);
+    }
+}

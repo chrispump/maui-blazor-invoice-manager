@@ -1,0 +1,211 @@
+﻿@page "/new-customer"
+@inject NewCustomerViewModel ViewModel;
+@inject NavigationManager Navigation;
+@inject ISnackbar Snackbar;
+
+<MudContainer>
+    <MudText Typo="Typo.h5">Neuer Kunde KD-@(ViewModel.Id)</MudText>
+
+    <MudForm Model=@ViewModel>
+        <MudRadioGroup 
+            T="string"
+            Class="my-5"
+            @bind-Value="@customerType">
+            <MudRadio 
+                Value="@("person")" 
+                Color="Color.Primary" 
+                UnCheckedColor="Color.Default">
+                Privatkunde
+            </MudRadio>
+            <MudRadio 
+                Value="@("organization")" 
+                Color="Color.Primary" 
+                UnCheckedColor="Color.Default">
+                Geschäftskunde
+            </MudRadio>
+        </MudRadioGroup>
+        
+        @if(customerType == "organization")
+        {
+            <MudStack Row="true" Class="mb-10">
+                <MudTextField 
+                    Label="Bezeichnung" 
+                    T="string" 
+                    @bind-Value=@ViewModel.Name />
+                <MudTextField 
+                    Label="Umsatzsteuer-ID (optional)" 
+                    T="string" 
+                    @bind-Value=@ViewModel.TaxId />
+            </MudStack>
+        }
+        else
+        {
+            <MudStack Row="true" Class="mb-10">
+                <MudSelect 
+                    Label="Anrede" 
+                    T="FormOfAddressViewModel" 
+                    Variant="Variant.Text" 
+                    @bind-Value=@ViewModel.Form>
+                    <MudSelectItem 
+                        Value="@(FormOfAddressViewModel.Unspecified)">
+                        keine Angabe
+                    </MudSelectItem>
+                    <MudSelectItem 
+                        Value="@(FormOfAddressViewModel.Female)">
+                        Frau
+                    </MudSelectItem>
+                    <MudSelectItem 
+                        Value="@(FormOfAddressViewModel.Male)">
+                        Herr
+                    </MudSelectItem>
+                </MudSelect>
+                <MudTextField 
+                    Label="Titel" 
+                    T="string" 
+                    @bind-Value=@ViewModel.Title />
+                <MudTextField 
+                    Label="Vorname" 
+                    T="string" 
+                    @bind-Value=@ViewModel.Firstname />
+                <MudTextField 
+                    Label="Nachname" 
+                    T="string" 
+                    @bind-Value=@ViewModel.Lastname />
+            </MudStack>    
+        }
+
+        <!-- Rechnungsadresse -->
+        <MudText Typo="Typo.subtitle1"><b>Rechnungsadresse</b></MudText>
+        <MudStack Class="mb-10">      
+            <MudTextField 
+                Label="Straße und Hausnummer" 
+                T="string" 
+                @bind-Value=@ViewModel.BillingAddress.Street />
+            <MudTextField 
+                Label="Postleitzahl" 
+                T="string" 
+                @bind-Value=@ViewModel.BillingAddress.Postcode />
+            <MudTextField 
+                Label="Stadt" 
+                T="string" 
+                @bind-Value=@ViewModel.BillingAddress.City />
+
+            <!-- Checkbox Liefer- gleich Rechnungsadresse ->
+            <MudCheckBox
+                Label="Liefer- gleich Rechnungsadresse"
+                Color="Color.Primary"
+                UnCheckedColor="Color.Default"
+                @bind-Value=@billingEqualsShippingAddress />
+        </MudStack>
+
+        <!-- Lieferadresse wenn ungleich Rechnungsadresse-->
+        @if (!@billingEqualsShippingAddress)
+        {
+            <MudText Typo="Typo.subtitle1"><b>Lieferadresse</b></MudText>
+            <MudStack Class="mb-10">     
+                <MudTextField 
+                    Label="Straße und Hausnummer" 
+                    T="string" 
+                    @bind-Value=@ViewModel.ShippingAddress.Street />
+                <MudTextField 
+                    Label="Postleitzahl" 
+                    T="string" 
+                    @bind-Value=@ViewModel.ShippingAddress.Postcode />
+                <MudTextField 
+                    Label="Stadt" 
+                    T="string" 
+                    @bind-Value=@ViewModel.ShippingAddress.City />
+            </MudStack>
+        }
+
+        <!-- Bankverbindung -->
+        <MudText Typo="Typo.subtitle1"><b>Bankverbindung</b></MudText>
+        <MudStack Row="true">
+            <MudTextField 
+                Label="Institution" 
+                T="string" 
+                @bind-Value=@ViewModel.Bank />
+            <MudTextField 
+                Label="IBAN" 
+                T="string" 
+                @bind-Value=@ViewModel.Iban />
+            <MudTextField 
+                Label="BIC" 
+                T="string" 
+                @bind-Value=@ViewModel.Bic />
+        </MudStack>
+
+        <!-- Submit -->
+        <MudButton 
+            ButtonType="ButtonType.Button" 
+            Variant="Variant.Filled" 
+            Color="Color.Primary"
+            Class="my-5"
+            OnClick=@AddNewCustomerHandler>
+            Speichern
+        </MudButton>
+
+    </MudForm>
+
+</MudContainer>
+
+@code {
+    private string customerType = "person";
+    private bool billingEqualsShippingAddress = true;
+    // Validieren der Eingaben und auslösen des Relay Commands im ViewModel.
+    private void AddNewCustomerHandler()
+    {
+
+        if (customerType == "organization") 
+        {
+            // Prüfen ob Name des Geschäftskunden gesetzt wurde
+            if (string.IsNullOrEmpty(ViewModel.Name)) {
+                Snackbar.Add("Bitte Namen angeben");
+                return;
+            }
+        }
+        else
+        {
+            // Prüfen ob Vor- und Nachname des Privatkunden gesetzt wurden
+            if (string.IsNullOrEmpty(ViewModel.Firstname) || 
+                string.IsNullOrEmpty(ViewModel.Lastname))
+            {
+                Snackbar.Add("Bitte Vor- und Nachnamen angeben");
+                return;
+            }
+        }
+
+        // Prüfen ob Rechnungsaddresse gesetzt wurde
+        if (string.IsNullOrEmpty(ViewModel.BillingAddress.Street) || 
+            string.IsNullOrEmpty(ViewModel.BillingAddress.Postcode) || 
+            string.IsNullOrEmpty(ViewModel.BillingAddress.City))
+        {
+            Snackbar.Add("Bitte vollständige Rechnungsaddresse angeben");
+            return;
+        }
+
+        // Prüfen ob Lieferaddresse gesetzt wurde, sofern diese ungleich der Rechnungsadresse ist
+        if (!billingEqualsShippingAddress && 
+           (string.IsNullOrEmpty(ViewModel.ShippingAddress.Street) || 
+           string.IsNullOrEmpty(ViewModel.ShippingAddress.Postcode) || 
+           string.IsNullOrEmpty(ViewModel.ShippingAddress.City)))
+        {
+            Snackbar.Add("Bitte vollständige Lieferaddresse angeben");
+            return;
+        } 
+        else
+        {
+            ViewModel.ShippingAddress = ViewModel.BillingAddress;
+        }
+
+        // Auslösen des Relay Commands im ViewModel
+        ViewModel.AddCustomerCommand.Execute(customerType);
+        Snackbar.Add(string.Format("{0} wurde hinzugefügt", 
+            customerType == "person" ?
+              ViewModel.Firstname + " " + ViewModel.Lastname
+            : ViewModel.Name
+        ));
+
+        Navigation.NavigateTo("/");
+    }
+}

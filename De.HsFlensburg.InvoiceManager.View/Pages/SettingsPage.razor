@@ -1,0 +1,156 @@
+﻿@page "/settings"
+@inject SettingsPageViewModel ViewModel;
+@inject ISnackbar Snackbar;
+
+<MudContainer Class="pb-10">
+    <MudText Typo="Typo.h5" Class="mb-5">Einstellungen</MudText>
+
+    <MudForm Model=@ViewModel>
+
+        <MudText Typo="Typo.subtitle1" Class="mb-5"><b>Allgemeine Einstellungen</b></MudText>
+
+        <MudStack Class="my-5">
+            <MudItem>
+                <MudText Typo="Typo.subtitle2">Rechnungssteller</MudText>
+                <MudText Typo="Typo.body2">Eine Änderung des Namens wirkt sich nicht auf bestehende Rechnungen aus.</MudText>
+            </MudItem>
+            <MudItem>
+                <MudStack>
+                    <MudTextField Label="Name" @bind-Value=@ViewModel.UserName />
+                </MudStack>
+            </MudItem>
+        </MudStack>
+
+        <MudStack Class="my-5">
+            <MudItem>
+                <MudText Typo="Typo.subtitle2">Rechnungsstelleradresse</MudText>
+                <MudText Typo="Typo.body2">Eine Änderung der Adresse wirkt sich nicht auf bestehende Rechnungen aus.</MudText>
+            </MudItem>
+            <MudItem>
+                <MudStack>
+                    <MudTextField Label="Straße" @bind-Value="@ViewModel.UserAddress.Street" />
+                    <MudTextField Label="Postleitzahl" @bind-Value="@ViewModel.UserAddress.Postcode" />
+                    <MudTextField Label="Stadt" @bind-Value="@ViewModel.UserAddress.City" />
+                </MudStack>
+            </MudItem>
+        </MudStack>
+
+        <MudStack Class="my-5">
+            <MudItem>
+                <MudText Typo="Typo.subtitle2">Währung</MudText>
+                <MudText Typo="Typo.body2">Die Währung wird für alle neu erstellten Rechnungen übernommen.</MudText>
+            </MudItem>
+            <MudItem>
+                <MudStack>
+                    <MudTextField Label="Währung" @bind-Value="@ViewModel.Currency" />
+                </MudStack>
+            </MudItem>
+        </MudStack>
+
+        <MudDivider Class="my-5" />
+
+        <MudText Typo="Typo.subtitle1" Class="mb-5"><b>Erweiterte Einstellungen</b></MudText>
+
+        <MudStack Class="my-5">
+            <MudItem>
+                <MudText Typo="Typo.subtitle2">Dunkles Erscheinungsbild</MudText>
+            </MudItem>
+            <MudItem>
+                <MudSwitch @bind-Value="@ViewModel.DarkMode" Color="Color.Primary" />
+            </MudItem>
+        </MudStack>
+
+        <MudStack Class="my-5">
+            <MudItem>
+                <MudText Typo="Typo.subtitle2">Speicherpfad</MudText>
+                <MudText Typo="Typo.body2">Unter diesem Pfad werden die serialisierten Daten gespeichert.</MudText>
+            </MudItem>
+            <MudItem Class="d-flex justify-content-between">
+                <MudTextField 
+                    Label="Speicherpfad"
+                    @bind-Value="@ViewModel.DataPath"
+                    Immediate="true" />
+                <MudButton 
+                    ButtonType="ButtonType.Button" 
+                    Variant="Variant.Filled" 
+                    Size="Size.Small" 
+                    Class="ml-5" 
+                    Color="Color.Primary"
+                    OnClick="Reset"
+                    DisableElevation>
+                    Zurücksetzen
+                </MudButton>
+            </MudItem>
+        </MudStack>
+
+        <MudStack Class="my-5">
+            <MudItem xs="4">
+                <MudText Typo="Typo.subtitle2">Debug-Modus</MudText>
+            </MudItem>
+            <MudItem xs="8">
+                <MudButton 
+                    Variant="Variant.Filled" 
+                    OnClick="LaunchDebugger"
+                    Color="Color.Primary"
+                    DisableElevation
+                >Starten</MudButton>
+            </MudItem>
+        </MudStack>
+
+    </MudForm>
+</MudContainer>
+
+<MudFab OnClick="Save" Style="position:fixed; bottom:30px; right:30px;" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" Label="Änderungen übernehmen" />
+
+
+ @code {
+
+    protected override void OnInitialized()
+    {
+        ViewModel.DataPath = Preferences.Get("invoman.datapath", ViewModel.App.Settings.DataPath);
+        ViewModel.App.PropertyChanged += (object sender, PropertyChangedEventArgs e) => StateHasChanged();
+    }
+
+    private void Save()
+    {
+        if (string.IsNullOrEmpty(ViewModel.UserName))
+        {
+            Snackbar.Add("Bitte Namen angeben");
+            return;
+        }
+
+        if (string.IsNullOrEmpty(ViewModel.UserAddress.Street)
+        || string.IsNullOrEmpty(ViewModel.UserAddress.Postcode)
+        || string.IsNullOrEmpty(ViewModel.UserAddress.City))
+        {
+            Snackbar.Add("Bitte vollständige Addresse angeben");
+            return;
+        }
+
+        if (string.IsNullOrEmpty(ViewModel.Currency))
+        {
+            Snackbar.Add("Bitte Währung angeben");
+            return;
+        }
+
+        if (string.IsNullOrEmpty(ViewModel.DataPath))
+        {
+            Snackbar.Add("Der Speicherpfad darf nicht leer sein");
+            return;
+        }
+
+        Preferences.Set("invoman.datapath", ViewModel.DataPath);
+        ViewModel.SaveSettingsCommand.Execute(null);
+        Snackbar.Add("Änderungen wurden übernommen. Dies ersetzt nicht das manuelle Speichern im Hauptmenü.");
+    }
+
+    private void Reset()
+    {
+        ViewModel.DataPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "\\invomanData.bin";
+    }
+
+    private void LaunchDebugger()
+    {
+        System.Diagnostics.Debugger.Launch();
+    }
+}

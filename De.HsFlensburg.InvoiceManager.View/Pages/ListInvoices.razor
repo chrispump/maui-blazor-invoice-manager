@@ -1,0 +1,183 @@
+﻿@page "/invoices"
+@inject ListInvoicesViewModel ViewModel
+
+<MudGrid Spacing="6">
+    <MudItem lg="6" xs="12">
+        <MudText Typo="Typo.h5" Class="mb-4">Rechnungen</MudText>
+        <MudTable Items="@ViewModel.Invoices"
+                  T="InvoiceViewModel"
+                  Dense="false"
+                  OnRowClick="RowClickHandler"
+                  Filter="FilterFunc">
+            <ToolBarContent>
+                <MudTextField Style="font-size:16px;" @bind-Value="@searchString"
+                              Placeholder="Suche"
+                              Adornment="Adornment.Start"
+                              AdornmentIcon="@Icons.Material.Filled.Search"
+                              IconSize="Size.Medium"
+                              Immediate="true"></MudTextField>
+                <MudSpacer />
+            </ToolBarContent>
+            <HeaderContent>
+                <MudTh>RE-Nr.</MudTh>
+                <MudTh>RE-Datum</MudTh>
+                <MudTh>Kunde</MudTh>
+            </HeaderContent>
+            <NoRecordsContent>Keine Einträge</NoRecordsContent>
+            <RowTemplate>
+                <MudTd DataLabel="Id">RE-@context.Id</MudTd>
+                <MudTd DataLabel="BillingDate">@context.BillingDate.ToString("dd.MM.yyyy")</MudTd>
+                <MudTd DataLabel="Customer">
+                    @if (context.Customer is OrganizationViewModel)
+                    {
+                        @((context.Customer as OrganizationViewModel).Name)
+                    }
+                    else
+                    {
+                        <span>
+                            @((context.Customer as PersonViewModel).Title)
+                            @((context.Customer as PersonViewModel).Firstname)
+                            @((context.Customer as PersonViewModel).Lastname)
+                        </span>
+                    }
+                </MudTd>
+                
+                </RowTemplate>
+                <PagerContent>
+                    <MudTablePager RowsPerPageString="Datensätze" />
+                </PagerContent>
+            </MudTable>
+    </MudItem>
+    <MudItem lg="6" xs="12">
+        <MudText Typo="Typo.h5" Class="mb-4">Auswertung</MudText>
+        <MudStack Row=true Justify="Justify.SpaceBetween">
+            <MudCard Style="width: 30%;">
+                <MudCardHeader>
+                    <MudText Typo="Typo.body1"><b>Umsätze</b></MudText>
+                </MudCardHeader>
+                <MudCardContent>
+                    <MudText Typo="Typo.h6">
+                        @(ViewModel.Invoices.GetTotalGross().ToString("0.00")) 
+                        @(" " + ViewModel.Settings.Currency)
+                    </MudText>
+                </MudCardContent>
+            </MudCard>
+
+            <MudCard Style="width: 30%;">
+                <MudCardHeader>
+                    <MudText Typo="Typo.body1"><b>Vorsteuer</b></MudText>
+                </MudCardHeader>
+                <MudCardContent>
+                    <MudText Typo="Typo.h6">
+                        @(ViewModel.Invoices.GetTotalTaxes().ToString("0.00")) 
+                        @(" " + ViewModel.Settings.Currency)
+                    </MudText>
+                </MudCardContent>
+            </MudCard>
+
+            <MudCard Style="width: 30%;">
+                <MudCardHeader>
+                    <MudText Typo="Typo.body1"><b>Gewinn</b></MudText>
+                </MudCardHeader>
+                <MudCardContent>
+                    <MudText Typo="Typo.h6">
+                        @(ViewModel.Invoices.GetTotalNet().ToString("0.00")) 
+                        @(" " + ViewModel.Settings.Currency)</MudText>
+                </MudCardContent>
+            </MudCard>
+        </MudStack>
+
+        @if(ViewModel.Invoices.Count > 0)
+        {
+            <MudChart 
+                ChartType="ChartType.Donut" 
+                InputData="@data" 
+                InputLabels="@labels" 
+                Width="300px" 
+                Height="300px"
+                Class="my-5">
+                <CustomGraphics>
+                    <text 
+                        class="donut-inner-text" 
+                        x="50%" 
+                        y="62%" 
+                        dominant-baseline="middle" 
+                        text-anchor="middle" 
+                        font-size="2">
+                        Rechnungen
+                    </text>
+                    <text 
+                        class="donut-inner-text" 
+                        x="50%" 
+                        y="50%" 
+                        dominant-baseline="middle" 
+                        text-anchor="middle" 
+                        font-size="8">
+                        @ViewModel.Invoices.Count
+                    </text>
+                </CustomGraphics>
+            </MudChart>         
+        }
+
+    </MudItem>
+</MudGrid>
+
+
+@code {
+    private Dictionary<string, int> quota;
+    private string searchString = "";
+
+    public double[] data = { 0, 0 };
+    public string[] labels = { "Privatkunden", "Geschäftskunden" };
+
+    protected override void OnInitialized()
+    {    
+        ViewModel.PropertyChanged += (object sender, PropertyChangedEventArgs e) => UpdateQuota();
+        UpdateQuota();
+    }
+
+    private void UpdateQuota()
+    {
+            quota = ViewModel.Invoices.GetCustomerQuota();
+            data[0] = quota["person"];
+            data[1] = quota["organization"];
+            StateHasChanged();        
+    }
+
+    private bool FilterFunc(InvoiceViewModel item)
+    {
+        if(searchString == "")
+            return true;
+
+        if (item.Id.ToString("RE-#").Contains(
+            searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        if(item.BillingDate.ToString("dd.MM.yyyy").Contains(
+            searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        if(item.Customer is OrganizationViewModel)
+        {
+            if ((item.Customer as OrganizationViewModel).Name.Contains(
+                searchString, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+        else
+        {
+            if ((item.Customer as PersonViewModel).Firstname.Contains(
+                searchString, StringComparison.OrdinalIgnoreCase) ||
+                (item.Customer as PersonViewModel).Lastname.Contains(
+                searchString, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return false;
+    }
+
+    private void RowClickHandler(TableRowClickEventArgs<InvoiceViewModel> tableRowClickEvent)
+    {
+        Navigation.NavigateTo(string.Format("/invoice/{0}", tableRowClickEvent.Item.Id));
+    }
+
+}
